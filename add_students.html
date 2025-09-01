@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Students</title>
+    <script>
+        function addForm(btn) {
+            let formContainer = document.getElementById('form-container');
+            let totalForms = document.getElementById('id_form-TOTAL_FORMS');
+            let currentCount = parseInt(totalForms.value);
+
+            //Clone the first form row
+            let newForm = formContainer.children[0].cloneNode(true);
+
+            //Update input names & ids
+            newForm.innerHTML = newForm.innerHTML.replace(/form-0/g, `form-${currentCount}`);
+            let inputs = newForm.querySelectorAll('input');
+            inputs.forEach(input => { input.value = ''; });
+
+            formContainer.appendChild(newForm);
+            totalForms.value = currentCount + 1;
+        }
+        function removeForm(btn) {
+            let row = btn.parentElement.parentElement;
+            row.style.display = 'none';
+            let deleteCheckbox = row.querySelector('input[type="checkbox"]');
+
+            if (deleteCheckbox) {
+                deleteCheckbox.checked = true;
+            }
+        }
+    </script>
+</head>
+<body>
+    <h2>Add Students</h2>
+    <form action="" method="POST">
+        {% csrf_token %}
+        {{ formset.management_form }}
+
+        <table id="form-container">
+            <tr>
+                <th>Name</th>
+                <th>ADM NO</th>
+            </tr>
+            {% for form in formset %}
+                
+                <tr>
+                    <td>{{ form.name }}</td>
+                    <td>{{ form.admission_no }}</td>
+                    <td>{{ form.DELETE }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+
+        <button type="button" onclick="addForm(this)">Add Row</button>
+        <button type="submit">Save All</button>
+
+        {% for student in students %}
+            <h4>{{ student.name }} - {{ student.admission_no }}</h4>
+        {% endfor %}
+    </form>
+</body>
+</html>
